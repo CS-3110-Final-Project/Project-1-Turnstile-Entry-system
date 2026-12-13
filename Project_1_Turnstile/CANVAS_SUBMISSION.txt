@@ -1,8 +1,0 @@
-Project: 1
-Topic: Turnstile Entry System with Emergency Trigger
-Team: Jacob Lee, Justin Li, Cecilia Nguyen, Hope Gomez
-Repository: https://github.com/justinli7600/Project-1-Turnstile-Entry-system
-Report PDF: https://github.com/justinli7600/Project-1-Turnstile-Entry-system/blob/main/docs/report.pdf
-Video (15m): Not submitted — professor confirmed video is optional and skipping does not affect base grade.
-
-IMPORTANT: Verify URLs after uploading the updated files; fill in the university email addresses in the report and regenerate PDF.
