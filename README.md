@@ -1,41 +1,18 @@
-Turnstile Entry System
+# Turnstile DFA — CS 3110 Project 1
 
-CS 3110 – Formal Languages and Automata
+## What this project is
+A five-state deterministic turnstile model with emergency override. All 30 state-input entries are stored in `model/dfa.json`.
 
-Group Members
+## Prerequisites (versions)
+Python 3.9 or newer; Python standard library only.
 
-Jacob Lee
+## Build
+No build step is required.
 
-Justin Li
+## Run on one input
+From the repository root: `python src/turnstile.py`; choose a menu action.
 
-Cecilia Nguyen
+## Reproduce the report's tables
+From the root, run `python tests/run.py`. This writes `results/test_results.csv` and prints 26 test traces' final states. The formal transition table is `model/dfa.json`.
 
-Hope Gomez
-
-Description
-
-This project uses a Deterministic Finite Automaton (DFA) to simulate a turnstile system. Users can enter by inserting a coin or scanning a pass. The system also handles unauthorized entry attempts and emergencies.
-
-How to Run
-
-Make sure Python 3 is installed.
-
-Open the project folder in a terminal.
-
-Run python turnstile.py
-
-Follow the menu to interact with the system.
-
-Features
-
-Coin and pass entry
-
-Unauthorized entry alarm
-
-Emergency unlocking and reset
-
-Input validation
-
-Requirements
-
-Python 3 (no additional libraries needed).
+The IEEE report is at `docs/report.pdf`; LaTeX source at `docs/report.tex`. AI assistance was used and disclosed in the report.

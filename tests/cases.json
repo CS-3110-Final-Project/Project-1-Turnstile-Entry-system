@@ -1,0 +1,235 @@
+[
+  {
+    "id": 1,
+    "events": [],
+    "expected": "Locked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 2,
+    "events": [
+      "coin_inserted"
+    ],
+    "expected": "Unlocked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 3,
+    "events": [
+      "pass_scanned"
+    ],
+    "expected": "Unlocked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 4,
+    "events": [
+      "push_attempt"
+    ],
+    "expected": "Alarm",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 5,
+    "events": [
+      "pass_through"
+    ],
+    "expected": "Locked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 6,
+    "events": [
+      "reset_emergency"
+    ],
+    "expected": "Locked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 7,
+    "events": [
+      "emergency_trigger"
+    ],
+    "expected": "Emergency_Unlocked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 8,
+    "events": [
+      "coin_inserted",
+      "pass_through"
+    ],
+    "expected": "Entry_Granted",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 9,
+    "events": [
+      "pass_scanned",
+      "push_attempt"
+    ],
+    "expected": "Entry_Granted",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 10,
+    "events": [
+      "coin_inserted",
+      "pass_through",
+      "pass_through"
+    ],
+    "expected": "Locked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 11,
+    "events": [
+      "push_attempt",
+      "reset_emergency"
+    ],
+    "expected": "Locked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 12,
+    "events": [
+      "emergency_trigger",
+      "reset_emergency"
+    ],
+    "expected": "Locked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 13,
+    "events": [
+      "coin_inserted",
+      "emergency_trigger"
+    ],
+    "expected": "Emergency_Unlocked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 14,
+    "events": [
+      "push_attempt",
+      "emergency_trigger"
+    ],
+    "expected": "Emergency_Unlocked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 15,
+    "events": [
+      "emergency_trigger",
+      "pass_through"
+    ],
+    "expected": "Emergency_Unlocked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 16,
+    "events": [
+      "emergency_trigger",
+      "coin_inserted"
+    ],
+    "expected": "Emergency_Unlocked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 17,
+    "events": [
+      "emergency_trigger",
+      "reset_emergency",
+      "push_attempt"
+    ],
+    "expected": "Alarm",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 18,
+    "events": [
+      "coin_inserted",
+      "coin_inserted"
+    ],
+    "expected": "Unlocked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 19,
+    "events": [
+      "coin_inserted",
+      "reset_emergency"
+    ],
+    "expected": "Unlocked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 20,
+    "events": [
+      "coin_inserted",
+      "pass_through",
+      "coin_inserted"
+    ],
+    "expected": "Entry_Granted",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 21,
+    "events": [
+      "pass_scanned",
+      "pass_through",
+      "pass_through",
+      "push_attempt"
+    ],
+    "expected": "Alarm",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 22,
+    "events": [
+      "push_attempt",
+      "pass_scanned"
+    ],
+    "expected": "Alarm",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 23,
+    "events": [
+      "push_attempt",
+      "reset_emergency",
+      "pass_scanned"
+    ],
+    "expected": "Unlocked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 24,
+    "events": [
+      "emergency_trigger",
+      "emergency_trigger"
+    ],
+    "expected": "Emergency_Unlocked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 25,
+    "events": [
+      "pass_scanned",
+      "emergency_trigger",
+      "reset_emergency"
+    ],
+    "expected": "Locked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  },
+  {
+    "id": 26,
+    "events": [
+      "coin_inserted",
+      "push_attempt",
+      "pass_through"
+    ],
+    "expected": "Locked",
+    "purpose": "Boundary, normal, recovery, or override transitions"
+  }
+]
