@@ -1,0 +1,102 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,array,booktabs,graphicx,url,tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single}
+\setlength{\tabcolsep}{3pt}
+\begin{document}
+\title{A Total Five-State DFA for a Turnstile with Emergency Override}
+\author{\IEEEauthorblockN{Jacob Lee, Justin Li, Cecilia Nguyen, Hope Gomez}
+\IEEEauthorblockA{Department of Computer Science, California State Polytechnic University, Pomona\\
+Email addresses: to be supplied by group members before submission}}
+\maketitle
+\begin{abstract}
+This report describes and evaluates a Python turnstile controller modeled as a deterministic finite automaton (DFA). The controller accepts six event types, including payment, passage, alarm recovery, and a global emergency override. We specify the full five-tuple, enumerate every one of the 30 state--event transitions, and state exactly how otherwise undefined actions are handled. The current implementation uses five meaningful states and an explicit JSON transition table, permitting the code to be checked against its formal model. We analyze determinism and minimization using partition refinement and provide three worked execution traces for ordinary entry, invalid entry, and emergency intervention. A reproducible Python test driver runs 26 input sequences, including the empty sequence, consecutive payments, unauthorized pushes, emergency overrides from different states, and post-emergency recovery. All 26 tests produced their independently specified expected final states. The report also distinguishes controller states from accepting language states, describes the outputs associated with each state, and identifies limitations of a simple event-driven simulator compared with a physical station gate.\end{abstract}
+\begin{IEEEkeywords}automata, deterministic finite automaton, emergency override, finite-state control, model-based testing\end{IEEEkeywords}
+\section{Introduction}
+A ticketed entrance should unlock only after an authorized payment, detect forceful entry, and respond immediately to an emergency. Finite-state machines give a compact description of this behavior, with explicit states and event-triggered transitions \cite{sipser,hopcroft}. We developed a Python simulator driven by a separately stored model rather than conditionals scattered throughout the program.
+\par\textbf{Contributions:} (1) a complete five-state DFA; (2) a defined response for all 30 state--input pairs; (3) emergency preemption; (4) reproducible boundary and recovery testing; and (5) partition-based minimization analysis.
+\section{Background}
+A DFA is a five-tuple $M=(Q,\Sigma,\delta,q_0,F)$ with a total function $\delta:Q\times\Sigma\rightarrow Q$. Each pair of state and input symbol has exactly one successor, and no $\varepsilon$-transitions occur \cite{sipser}. The machine here models a controller: final states are those designated by the assignment and are not a statement that other states are ``unsafe.'' In a Moore interpretation, the current state determines the human-facing status message; the transition function determines the next state. Unlike a pushdown automaton, a DFA keeps no unbounded stack \cite{hopcroft}.
+\section{The Formal Model}
+Define $Q=\{L,U,G,A,E\}$, where $L$ means Locked, $U$ Unlocked, $G$ Entry Granted, $A$ Alarm, and $E$ Emergency Unlocked. The alphabet is $\Sigma=\{c,p,x,t,e,r\}$, standing for coin inserted, pass scanned, push attempted, pass through, emergency triggered, and emergency reset respectively. The initial state is $q_0=L$. The assignment-designated final set is $F=\{L,G,E\}$.
+\begin{table}[!t]\centering\caption{Complete DFA Transition Function $\delta$}\label{tab:dfa}\scriptsize\begin{tabular}{c|cccccc}\toprule
+State & $c$ & $p$ & $x$ & $t$ & $e$ & $r$\\\midrule
+L & U & U & A & L & E & L\\
+U & U & U & G & G & E & U\\
+G & G & G & G & L & E & G\\
+A & A & A & A & A & E & L\\
+E & E & E & E & E & E & L\\
+\bottomrule\end{tabular}\end{table}
+The $e$ input takes \emph{every} state to $E$. In $E$, ordinary payment/passage inputs are ignored until $r$ sends the system to $L$. An otherwise unlisted action takes a self-loop, including an invalid coin while unlocked. As a deliberate modeling convention, a second $t$ after $G$ returns to $L$; the original assignment did not specify this event for reset.
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{state_diagram.pdf}
+\caption{Complete state diagram. Edges with identical endpoints combine their input symbols. Labels $c,p,x,t,e,r$ follow Table I.}\label{fig:dfa}
+\end{figure}
+\clearpage
+\section{Implementation}
+The runnable Python source is \texttt{src/turnstile.py}. The authoritative model is \texttt{model/dfa.json}, loaded at program startup using the standard-library JSON reader. Thus code and machine data are separate. The \texttt{Turnstile} object stores one current-state string; \texttt{handle(event)} validates membership in $\Sigma$ and indexes $\delta$ to update it. The command-line interface displays six numbered inputs and the resulting state. An invalid menu selection does not modify the machine. The implementation is available at \url{https://github.com/justinli7600/Project-1-Turnstile-Entry-system} \cite{repo}. This link must be verified after the updated folders are pushed.
+\par\textbf{Outputs:} We use the Moore convention: the state encodes whether the gate is locked, unlocked, entry granted, alarming, or emergency unlocked. In particular, we do not claim that a physical gate motor or detector is being controlled. Because the model is JSON data, its 30 entries can be inspected directly.
+\section{Results}
+The test driver \texttt{python tests/run.py} reads 26 cases from \texttt{tests/cases.json}, starts a fresh state at $L$ for every case, checks the final state, and writes \texttt{results/test\_results.csv}. All 26 expected and observed states matched. The test set includes the empty string, one-event strings, ignored events, several authorization paths, multiple emergency entries, and recovery.
+\begin{table}[!t]\centering\caption{Reproducible DFA Test Results (Abbreviated Input Names)}\label{tab:test1}\tiny\begin{tabular}{r p{.43\columnwidth} ccc}\toprule
+\# & Event sequence & Exp. & Act. & Pass\\\midrule
+1 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily (empty)} & L & L & Y\\
+2 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily coin} & U & U & Y\\
+3 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily pass} & U & U & Y\\
+4 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily push} & A & A & Y\\
+5 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily thru} & L & L & Y\\
+6 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily reset} & L & L & Y\\
+7 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily emerg} & E & E & Y\\
+8 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily coin thru} & G & G & Y\\
+9 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily pass push} & G & G & Y\\
+10 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily coin thru thru} & L & L & Y\\
+11 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily push reset} & L & L & Y\\
+12 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily emerg reset} & L & L & Y\\
+13 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily coin emerg} & E & E & Y\\
+14 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily push emerg} & E & E & Y\\
+15 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily emerg thru} & E & E & Y\\
+16 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily emerg coin} & E & E & Y\\
+17 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily emerg reset push} & A & A & Y\\
+18 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily coin coin} & U & U & Y\\
+19 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily coin reset} & U & U & Y\\
+20 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily coin thru coin} & G & G & Y\\
+21 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily pass thru thru push} & A & A & Y\\
+22 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily push pass} & A & A & Y\\
+23 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily push reset pass} & U & U & Y\\
+24 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily emerg emerg} & E & E & Y\\
+25 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily pass emerg reset} & L & L & Y\\
+26 & \parbox[t]{.43\columnwidth}{\raggedright\ttfamily coin push thru} & L & L & Y\\
+\bottomrule\end{tabular}\end{table}
+\par\textbf{Three worked traces.} For normal entry, $L\xrightarrow{c}U\xrightarrow{t}G\xrightarrow{t}L$. For an error/recovery, $L\xrightarrow{x}A\xrightarrow{r}L$. For special-case preemption, $L\xrightarrow{c}U\xrightarrow{e}E\xrightarrow{r}L$. All arrows are explicit rows in Table I, including emergency from $U$.
+\clearpage
+\subsection{Determinism and Minimization Evidence}
+Determinism follows because every one of the $5\cdot6=30$ table entries contains exactly one state, no entries are empty, and $q_0$ is unique. The executable test verifies these structural properties.
+\par For minimization, begin with $P_0=\{\{L,G,E\},\{U,A\}\}$, separating final from nonfinal states. Refine a block if two members transition to different blocks on some input. Continuing this standard partition-refinement procedure gives:
+\begin{align*}
+P_0&=\{\{L,G,E\},\{U,A\}\}\\
+P_1&=\{\{L\},\{G,E\},\{U\},\{A\}\}\\
+P_2&=\{\{L\},\{G\},\{E\},\{U\},\{A\}\}.
+\end{align*}
+For example, input $c$ distinguishes $L$ from $G$ since $\delta(L,c)=U$ (nonfinal) but $\delta(G,c)=G$ (final). The string $rc$ distinguishes $G$ from $E$: $G\xrightarrow{r}G\xrightarrow{c}G$ is final, while $E\xrightarrow{r}L\xrightarrow{c}U$ is not. For $U$ vs $A$, input $x$ yields $G$ (final) versus $A$ (nonfinal). Every remaining pair separates by a one- or two-event suffix. Thus the final partition has five singleton blocks: five states before minimization, five after, and no merges. The machine is already minimal under the specified accepting set \cite{hopcroft}.
+\par The mathematical minimization considers accepted strings, not whether different controller messages might be appropriate. Here both criteria preserve all five named states.
+\clearpage
+\section{Discussion}
+The formal model makes a strong and checkable claim: at most one transition is possible after each input. The emergency override is a high-priority transition but remains deterministic because it has one target state. Many physical matters are abstracted away: a real sensor might bounce, two passengers might enter simultaneously, currency might need validation, and an emergency reset might require authorized staff. Those behaviors are outside the six-symbol alphabet and should not be inferred from the simulation.
+\par A known limitation is that ignoring undefined events is a policy choice, not a direct quotation of the original assignment. Likewise, $G\xrightarrow{t}L$ is a practical completion rule used to cycle back to idle. Future work could add a timed automatic reset, security-authorized recovery and a hardware abstraction interface, but these changes would require a revised automaton and new regression tests.
+\section{Conclusion and References}
+The report specifies a five-state, six-input total DFA with 30 transitions, tests 26 sequences successfully, and finds five states both before and after minimization. Separating the model from simulator code makes the state table and runtime trace directly comparable. The test suite is runnable with one command and preserves results as CSV. The next step would be to integrate physical actuator responses and refine safety assumptions using an explicit requirements document.
+\subsection*{Use of Generative AI}
+OpenAI ChatGPT was used to help draft the Python implementation, formulate test cases, organize the IEEE-style report, and edit explanatory text. The team must review, run, and take responsibility for the code and results, and should describe any additional changes made before submission.
+\begin{thebibliography}{6}
+\bibitem{sipser} M. Sipser, \emph{Introduction to the Theory of Computation}, 3rd ed., Cengage, 2013.
+\bibitem{hopcroft} J. Hopcroft, R. Motwani, and J. Ullman, \emph{Introduction to Automata Theory, Languages, and Computation}, 3rd ed., Pearson, 2006.
+\bibitem{aho} A. Aho, M. Lam, R. Sethi, and J. Ullman, \emph{Compilers: Principles, Techniques, and Tools}, 2nd ed., Pearson, 2007.
+\bibitem{python} Python Software Foundation, ``Python 3 Documentation,'' \url{https://docs.python.org/3/}.
+\bibitem{ieee} IEEE, ``Conference manuscript templates,'' \url{https://www.ieee.org/conferences/publishing/templates.html}.
+\bibitem{spec} S. Kosaraju, ``CS 3110 project assignment specifications,'' course handout, Fall 2026.
+\bibitem{repo} Project source code and reproducible tests, \url{https://github.com/justinli7600/Project-1-Turnstile-Entry-system}.
+\end{thebibliography}
+\end{document}
